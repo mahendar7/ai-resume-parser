@@ -3,10 +3,15 @@ import { getData } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 
 import groq from "@/lib/groq";
+import { isAllowedOrigin } from "@/lib/validate-origin";
 
 PDFParse.setWorker(getData());
 
 export async function POST(request: NextRequest) {
+  if (!isAllowedOrigin(request)) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   let parser: PDFParse | undefined;
 
   try {
